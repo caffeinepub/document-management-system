@@ -1,0 +1,149 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-28T06:46:44.962Z",
+  "summary": "The diff implements a significant portion of the 24 requirements, including OCR extraction, duplicate detection, bulk upload, vendor insights, dashboard KPIs, cash flow forecast, audit trail, backup management, and role-based access control. However, several requirements are partially or entirely missing: VAT number field in ExtractionResult and vendor matching (REQ-1), OCR confirmation step and create-vendor prompt on Upload page (REQ-2), backend bulkExtract function (REQ-5), backend version control functions (REQ-15), version history panel in frontend (REQ-16), smart file naming (REQ-17/18), backend pagination/indexing (REQ-21), paginated DocumentManagement page (REQ-22).",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "ExtractionResult must include VAT number field; vendor VAT number must be checked against existing entities and matched vendor ID returned; unmatched VAT returns a flag for new vendor creation.",
+      "reason": "The ExtractionResult type in backend/main.mo and migration.mo does not include a vatNumber field. There is no evidence of VAT-number-to-entity matching logic or a newVendorFlag in the extractDocumentFields function.",
+      "evidence": [
+        "backend/main.mo",
+        "backend/migration.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Upload page must show a confirmation step before saving and prompt to create a new vendor when VAT is unmatched.",
+      "reason": "The Upload page does not show evidence of a confirmation/review step after PDF selection, nor a create-vendor prompt when VAT is unmatched. OCR auto-population of form fields from an extractDocumentFields call is also not visible.",
+      "evidence": [
+        "frontend/src/pages/Upload.tsx"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Backend bulkExtract function accepting multiple blobs with filenames, running extraction on each, and returning ExtractionResult array with suggested document type classification.",
+      "reason": "No bulkExtract function is evident in backend/main.mo. The BulkUpload frontend page classifies document types client-side using a heuristic on filename, not via a backend bulkExtract call.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/pages/BulkUpload.tsx"
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "requirement": "Historical average payment timing per vendor must be factored into cash flow projections.",
+      "reason": "While getCashFlowForecast is referenced in the frontend, there is no evidence in backend/main.mo that historical average payment timing per vendor is factored into the 30/60/90-day projections.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/pages/Dashboard.tsx"
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "requirement": "AuditLog records must be created automatically within backend functions for upload, edit, delete, and download. getAuditLogs and exportAuditLogs must be backend functions.",
+      "reason": "Audit logging appears to be implemented client-side via appendAuditLog in the frontend hooks rather than automatically in the backend actor functions. No AuditLog type or getAuditLogs/exportAuditLogs backend functions are visible in backend/main.mo.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/DocumentManagement.tsx"
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "requirement": "Backend must store DocumentVersion records on every metadata update, expose getDocumentVersions, and expose restoreDocumentVersion (admin only).",
+      "reason": "No DocumentVersion type, version storage, getDocumentVersions, or restoreDocumentVersion functions are visible in backend/main.mo.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "requirement": "Version history panel in DocumentViewModal or DocumentEditModal showing editor name, timestamp, changed fields, and admin Restore button.",
+      "reason": "No version history panel is added to DocumentViewModal or DocumentEditModal. DocumentViewModal shows no version history UI.",
+      "evidence": [
+        "frontend/src/components/DocumentViewModal.tsx"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "Backend must generate canonical filename YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf and store it in document metadata.",
+      "reason": "No smart file naming logic or generatedFilename field is visible in backend/main.mo or the DocumentMetadata type.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "Generated filename must be displayed in DocumentViewModal and DocumentTable, and used as default download filename.",
+      "reason": "DocumentViewModal and DocumentManagement do not reference a generatedFilename field. Download uses invoiceNumber or id, not a backend-generated canonical filename.",
+      "evidence": [
+        "frontend/src/components/DocumentViewModal.tsx",
+        "frontend/src/pages/DocumentManagement.tsx"
+      ]
+    },
+    {
+      "id": "REQ-21",
+      "requirement": "Backend must add indexed lookup support for invoice_number, vendor_id, issue_date, total_amount, and implement cursor-based or offset pagination for document list queries with total count.",
+      "reason": "No pagination parameters, cursor/offset support, or index structures are visible in backend/main.mo.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-22",
+      "requirement": "DocumentManagement page must use paginated document fetching with page navigation controls (previous/next, page number, items per page), filters and sort preserved across pages.",
+      "reason": "DocumentManagement page uses useFilterDocuments without any pagination controls, page navigation, or items-per-page selector.",
+      "evidence": [
+        "frontend/src/pages/DocumentManagement.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Client-side audit logging via appendAuditLog helper function rather than automatic backend audit trail.",
+      "reason": "The build request requires audit logs to be created automatically within backend actor functions (REQ-13). The diff implements appendAuditLog as a client-side utility called manually from frontend pages.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/DocumentManagement.tsx",
+        "frontend/src/pages/BulkUpload.tsx"
+      ]
+    },
+    {
+      "description": "backend/migration.mo added as a separate file outside backend/main.mo.",
+      "reason": "The build request constraint states all backend logic must remain in a single Motoko actor in backend/main.mo. Adding a separate migration.mo module may violate this constraint.",
+      "evidence": [
+        "backend/migration.mo"
+      ]
+    },
+    {
+      "description": "Client-side heuristic document type classification in BulkUpload.tsx based on filename patterns instead of backend extraction.",
+      "reason": "REQ-5 specifies the bulkExtract backend function should return suggested document type classification based on extracted content patterns. The frontend implements this locally instead.",
+      "evidence": [
+        "frontend/src/pages/BulkUpload.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/components/CreateUserModal.tsx",
+    "frontend/src/components/DocumentViewModal.tsx",
+    "frontend/src/components/Layout.tsx",
+    "frontend/src/components/RoleGuard.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useUserRole.ts",
+    "frontend/src/pages/AuditLog.tsx",
+    "frontend/src/pages/BulkUpload.tsx",
+    "frontend/src/pages/Dashboard.tsx",
+    "frontend/src/pages/DocumentManagement.tsx",
+    "frontend/src/pages/EntityManagement.tsx",
+    "frontend/src/pages/Upload.tsx",
+    "frontend/src/pages/UserManagement.tsx",
+    "frontend/src/utils/exportZIP.ts",
+    "project_state.json"
+  ]
+}

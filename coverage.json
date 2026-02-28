@@ -1,0 +1,310 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-28T06:46:44.967Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 24,
+    "implemented": 12,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Extend the backend Motoko actor to support OCR-simulated field extraction on PDF upload. Add a data structure to store extracted fields: invoice number, vendor name, VAT number, issue date, due date, net amount, VAT amount, total amount, and currency. Expose a function that accepts a document blob and returns an ExtractionResult record with these fields populated (using heuristic pattern matching on file metadata or stored content). If the vendor VAT number matches an existing entity, return the matched vendor ID; otherwise return a flag indicating a new vendor should be created.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-10",
+        "summary": "Upgrade the existing Dashboard page to display all financial KPIs: monthly revenue, monthly expenses, VAT payable, overdue invoices count/total, top 5 vendors by spending, and expense breakdown by category. Add monthly trend bar charts for revenue and expenses over the last 6 months. Ensure the layout is clear and scannable for finance users.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Dashboard.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Dashboard.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-11",
+        "summary": "Add cash flow forecasting functions to the backend. Based on invoice due dates, payment statuses, and historical payment averages per vendor, compute projected cash inflow (customer invoices due) and outflow (vendor invoices due) for 30, 60, and 90-day windows from the current date.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-12",
+        "summary": "Add a Cash Flow Forecast section to the Dashboard page (or a dedicated Forecast page). Display projected inflow vs outflow for 30, 60, and 90-day windows using a grouped bar or line chart. Show net position (inflow minus outflow) for each period.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Dashboard.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Dashboard.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-13",
+        "summary": "Implement a comprehensive audit trail system in the backend. Create an AuditLog record type storing: action type (upload, edit, delete, download), document ID, actor principal, actor name, timestamp (nanoseconds), and before/after metadata snapshot for edits. Log all document-related actions automatically within each relevant function. Expose getAuditLogs with filtering by date range, actor, and action type, and exportAuditLogs returning all logs as CSV-formatted text.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-14",
+        "summary": "Add an Audit Log page to the frontend, accessible only to Admin users. Display a filterable table of audit log entries showing action type, document ID, actor name, and timestamp. Provide filters for date range, actor, and action type. Include a button to export the filtered audit log to CSV.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/AuditLog.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/AuditLog.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-15",
+        "summary": "Implement metadata version control in the backend. When a document's metadata is updated, store the previous version in a DocumentVersion record including all metadata fields, the editor's principal and name, and the edit timestamp. Expose getDocumentVersions returning the version history for a document, and restoreDocumentVersion (admin only) to revert a document's metadata to a specified previous version.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Add a version history panel to the DocumentViewModal or DocumentEditModal. Display the list of previous versions with editor name, timestamp, and changed fields. Admin users see a Restore button next to each version entry to revert to that version.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/DocumentViewModal.tsx",
+          "frontend/src/components/DocumentEditModal.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/DocumentViewModal.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Implement smart file naming in the backend. When a document is saved, automatically generate a canonical filename in the format YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf using the document's issue date, vendor name (uppercased, spaces replaced with hyphens), invoice number, and total amount with currency suffix. Store this generated filename in the document metadata.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-18",
+        "summary": "Display the smart-generated filename in the DocumentViewModal and DocumentTable. Use the generated filename as the default filename when a user downloads a document.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/DocumentViewModal.tsx",
+          "frontend/src/components/DocumentTable.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/DocumentViewModal.tsx"
+        ]
+      },
+      {
+        "id": "REQ-19",
+        "summary": "Implement a backup management system in the backend. Add a BackupRecord type storing: backup type (incremental or full), timestamp, document count, and status (healthy/failed). Expose createBackupSnapshot (callable by admin) that records a snapshot entry, getBackupHistory returning all backup records, and getBackupHealthStatus returning the latest backup's status and time since last backup.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Update the Upload page to call the OCR extraction function after a PDF is selected. Auto-populate all form fields (invoice number, vendor name, VAT number, dates, amounts, currency) with extracted values. Display a confirmation step where the user reviews and confirms extracted data before saving. If the extracted vendor VAT matches an existing entity, auto-link it in the vendor field. If no match, show a prompt offering to create a new vendor.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-20",
+        "summary": "Add a Backup Health section to the admin area (within the User Management page or a dedicated Admin Settings page). Display the last backup time, backup type, document count, and status indicator (healthy/warning). Include a Manual Backup button that triggers a snapshot. Show a backup history table with the last 10 backup records.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/UserManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/UserManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-21",
+        "summary": "Optimize backend query performance by adding indexed lookup support for invoice_number, vendor_id, issue_date, and total_amount fields. Implement efficient pagination for document list queries using cursor-based or offset pagination, returning a page of results with a total count. Ensure all filter/search operations use indexed fields first.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-22",
+        "summary": "Update the DocumentManagement page to use paginated document fetching. Display page navigation controls (previous/next, page number, items per page selector). Ensure filtering and sorting work correctly with paginated results.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/DocumentManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/DocumentManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-23",
+        "summary": "Refine the role-based permission model in the backend. Enforce three roles: Admin (full access including duplicate override, version restore, audit export, backup management, user management), Accountant (upload, edit metadata, view dashboard and reports), and Viewer (read-only, download allowed, no create/edit/delete). Reject unauthorized operations with a clear error variant.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-24",
+        "summary": "Update the frontend to enforce the refined role permissions. Hide or disable UI controls (edit buttons, delete buttons, override options, restore buttons, admin panels) based on the authenticated user's role. Accountant users see the dashboard and can upload/edit. Viewer users see a read-only interface with download access only.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/pages/DocumentManagement.tsx",
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/pages/BulkUpload.tsx",
+          "frontend/src/pages/EntityManagement.tsx",
+          "frontend/src/components/DocumentEditModal.tsx",
+          "frontend/src/pages/UserManagement.tsx",
+          "frontend/src/pages/AuditLog.tsx",
+          "frontend/src/hooks/useUserRole.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/pages/DocumentManagement.tsx",
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/pages/BulkUpload.tsx",
+          "frontend/src/pages/EntityManagement.tsx",
+          "frontend/src/pages/UserManagement.tsx",
+          "frontend/src/pages/AuditLog.tsx",
+          "frontend/src/hooks/useUserRole.ts"
+        ]
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Add a duplicate detection function to the backend that checks whether a document with the same vendor, invoice number, and total amount already exists before saving. Return a DuplicateCheckResult indicating whether a duplicate was found and the ID of the conflicting document.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-4",
+        "summary": "On the Upload page and DocumentEditModal, call the duplicate detection function before saving a document. If a duplicate is detected, display a warning: 'Possible duplicate invoice detected.' Allow admin users to override and proceed with saving. Non-admin users must not be able to override the warning.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/components/DocumentEditModal.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Add a bulk upload function to the backend that accepts an array of document blobs with filenames, runs extraction on each, and returns an array of ExtractionResult records including suggested document type classification (customer invoice, vendor invoice, receipt, customs entry) based on extracted content patterns.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-6",
+        "summary": "Add a Bulk Upload page or modal to the frontend that allows selecting multiple PDF files simultaneously. Display a batch review table showing each file's extracted fields and suggested classification. Allow the user to edit classifications and extracted fields before confirming. Save all documents as a batch on final confirmation.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/BulkUpload.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/BulkUpload.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/components/Layout.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-7",
+        "summary": "Implement smart vendor learning in the backend. After a vendor accumulates 5 or more invoices, compute and store: suggested vendor category (based on most frequent category), suggested typical VAT rate (based on most frequent rate), and average invoice total. Expose a getVendorInsights function returning these suggestions and a flag if the latest invoice total is 3x or more above the vendor's historical average.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-8",
+        "summary": "Display vendor insights on the Upload page and EntityManagement page. When a vendor with 5+ invoices is selected, show a suggestion chip for category and VAT rate. Show a prominent warning banner if the entered invoice total is flagged as unusual (3x the vendor average).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/pages/EntityManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/Upload.tsx",
+          "frontend/src/pages/EntityManagement.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Enhance the backend to expose additional reporting functions needed for the financial dashboard: monthly revenue (sum of customer invoice totals), monthly expenses (sum of vendor invoice totals), VAT payable (VAT collected minus VAT paid), count and total of overdue invoices, top 5 vendors by total spending, and expense breakdown by vendor category. These should accept a month/year parameter.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/CreateUserModal.tsx",
+    "frontend/src/components/DocumentViewModal.tsx",
+    "frontend/src/components/Layout.tsx",
+    "frontend/src/components/RoleGuard.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/hooks/useUserRole.ts",
+    "frontend/src/pages/AuditLog.tsx",
+    "frontend/src/pages/BulkUpload.tsx",
+    "frontend/src/pages/Dashboard.tsx",
+    "frontend/src/pages/DocumentManagement.tsx",
+    "frontend/src/pages/EntityManagement.tsx",
+    "frontend/src/pages/Upload.tsx",
+    "frontend/src/pages/UserManagement.tsx",
+    "frontend/src/utils/exportZIP.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

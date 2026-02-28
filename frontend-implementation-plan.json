@@ -1,0 +1,333 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Mark 2 Upgrade: Financial Control & Automation Platform - Frontend Implementation",
+  "requirements": [
+    {
+      "id": "REQ-2",
+      "summary": "Auto-populate upload form fields from OCR extraction results and display confirmation step with vendor matching",
+      "acceptanceCriteria": [
+        "After PDF selection, all available form fields are auto-populated from extraction result",
+        "A confirmation step is shown before the document is saved",
+        "Matched vendor is auto-selected; unmatched VAT triggers a create-vendor prompt"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Upload.tsx",
+          "operation": "modify",
+          "description": "Add backend capability call to extractDocumentFields after file selection. Auto-populate all form fields (invoice number, vendor name, VAT, dates, amounts, currency) from the returned ExtractionResult. Add a confirmation step UI showing extracted data for user review before final save. If extraction returns a matched vendor ID, auto-select that vendor in the form. If no match flag is returned, display a prompt offering to create a new vendor entity."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useExtractDocumentFields mutation hook that accepts an ExternalBlob and calls the backend extractDocumentFields capability, returning ExtractionResult with all 10 fields plus vendor match info."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Display duplicate invoice warning before save with admin-only override capability",
+      "acceptanceCriteria": [
+        "Warning message is displayed when a duplicate is detected before save",
+        "Admin users see an override/confirm button to proceed despite duplicate warning",
+        "Non-admin users cannot save when a duplicate is detected"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Upload.tsx",
+          "operation": "modify",
+          "description": "Call the duplicate detection backend capability (checkDuplicate) before saving. If a duplicate is found, display a warning modal: 'Possible duplicate invoice detected.' Show conflicting document ID. For admin users, show an 'Override and Save' button. For non-admin users, disable save and show 'Cannot Save - Duplicate Detected' message."
+        },
+        {
+          "path": "frontend/src/components/DocumentEditModal.tsx",
+          "operation": "modify",
+          "description": "Add duplicate detection check before saving edits. Call backend checkDuplicate capability with updated document fields. Display duplicate warning modal if detected. Allow admin override via 'Override and Save' button; block non-admin users from saving duplicates."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useCheckDuplicate mutation hook that accepts vendor ID, invoice number, and total amount, calls backend checkDuplicate capability, and returns DuplicateCheckResult with duplicate flag and conflicting document ID."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Create bulk upload UI with batch review table and editable fields before final save",
+      "acceptanceCriteria": [
+        "Multiple PDFs can be selected and uploaded at once",
+        "Batch review table displays extracted data and suggested type for each file",
+        "User can edit any field before final batch save",
+        "All documents are saved on final confirmation"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/BulkUpload.tsx",
+          "operation": "create",
+          "description": "Create a new Bulk Upload page with multi-file PDF selector. After selection, call backend bulkExtract capability to extract all files. Display a batch review table showing filename, extracted fields (invoice number, vendor, dates, amounts), and suggested document type classification for each file. Provide inline editing for classifications and extracted fields. Include a 'Confirm and Save All' button that saves all documents via backend addDocumentBatch capability."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register /bulk-upload route for the BulkUpload page component. Wire into TanStack Router configuration."
+        },
+        {
+          "path": "frontend/src/components/Layout.tsx",
+          "operation": "modify",
+          "description": "Add 'Bulk Upload' navigation link to the sidebar for users with accountant or admin role. Position after the regular Upload link."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useBulkExtract mutation hook that accepts an array of ExternalBlob objects with filenames, calls backend bulkExtract capability, and returns array of ExtractionResult records with suggested document type classifications."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Display vendor insights (category/VAT suggestions and unusual amount warnings) on Upload and EntityManagement pages",
+      "acceptanceCriteria": [
+        "Suggestion chips for category and VAT rate appear when a qualifying vendor is selected",
+        "Unusual amount warning banner is shown when the total triggers the 3x flag",
+        "Suggestions do not appear for vendors with fewer than 5 invoices"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Upload.tsx",
+          "operation": "modify",
+          "description": "When a vendor is selected, call backend getVendorInsights capability. If vendor has 5+ invoices, display suggestion chips for category and typical VAT rate below the vendor field. If the entered invoice total triggers the unusual-amount flag (3x average), show a prominent warning banner: 'Warning: This amount is significantly higher than typical invoices for this vendor.'"
+        },
+        {
+          "path": "frontend/src/pages/EntityManagement.tsx",
+          "operation": "modify",
+          "description": "When viewing or editing a vendor entity, call backend getVendorInsights capability. Display suggestion chips for category and VAT rate if available (5+ invoices). Show historical average invoice total and number of invoices in the vendor detail view."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetVendorInsights query hook that accepts a vendor ID, calls backend getVendorInsights capability, and returns suggested category, suggested VAT rate, average invoice total, and unusual-amount flag."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Upgrade Dashboard page to display all financial KPIs with monthly trend charts",
+      "acceptanceCriteria": [
+        "All six KPI groups are visible on the dashboard",
+        "Monthly trend bar charts cover the last 6 months for revenue and expenses",
+        "Top 5 vendors table and expense category breakdown are rendered",
+        "Dashboard is accessible to Admin and Accountant roles"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Dashboard.tsx",
+          "operation": "modify",
+          "description": "Call backend getDashboardKPIs capability for the current month and previous 5 months. Display KPI cards for monthly revenue (customer invoices), monthly expenses (vendor invoices), VAT payable (VAT collected minus VAT paid), and overdue invoices (count and total). Add a grouped bar chart showing revenue vs expenses trend over 6 months. Render a Top 5 Vendors table sorted by total spending. Display an expense breakdown pie or bar chart by vendor category. Use existing KPICard component and chart library."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetDashboardKPIs query hook that accepts a month/year parameter, calls backend getDashboardKPIs capability, and returns revenue, expenses, VAT payable, overdue invoices, top 5 vendors, and expense breakdown by category."
+        }
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "summary": "Add Cash Flow Forecast section to Dashboard displaying 30/60/90-day projections",
+      "acceptanceCriteria": [
+        "Three forecast windows (30/60/90 days) are displayed",
+        "Inflow and outflow are shown side by side for each window",
+        "Net position is clearly indicated for each period"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Dashboard.tsx",
+          "operation": "modify",
+          "description": "Add a Cash Flow Forecast section below the KPIs. Call backend getCashFlowForecast capability. Display three forecast windows (30, 60, 90 days) using a grouped bar chart showing projected inflow (customer invoices due) vs outflow (vendor invoices due) for each period. Show net position (inflow minus outflow) as a separate line or annotation on each bar. Use distinct colors for inflow, outflow, and net position."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetCashFlowForecast query hook that calls backend getCashFlowForecast capability and returns inflow and outflow projections for 30, 60, and 90-day windows."
+        }
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "summary": "Create Audit Log page with filterable table and CSV export for Admin users",
+      "acceptanceCriteria": [
+        "Audit Log page is only accessible to Admin role",
+        "Table displays all required fields with filter controls",
+        "CSV export button downloads the current filtered result",
+        "Audit log is added to the sidebar navigation for admins"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/AuditLog.tsx",
+          "operation": "create",
+          "description": "Create an Audit Log page protected by RoleGuard (admin only). Display a table of audit log entries showing action type, document ID, actor name, and timestamp. Provide filter controls for date range, actor, and action type. Call backend getAuditLogs capability with filter parameters. Include a 'Export to CSV' button that calls backend exportAuditLogs capability and triggers download of the CSV file. Use existing table and filter UI patterns."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register /audit-log route for the AuditLog page component wrapped in RoleGuard requiring admin role. Wire into TanStack Router configuration."
+        },
+        {
+          "path": "frontend/src/components/Layout.tsx",
+          "operation": "modify",
+          "description": "Add 'Audit Log' navigation link to the sidebar visible only to admin role users. Position in the admin section near User Management."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetAuditLogs query hook that accepts filter parameters (date range, actor, action type), calls backend getAuditLogs capability, and returns array of AuditLog records. Add useExportAuditLogs mutation hook that calls backend exportAuditLogs capability and returns CSV-formatted text for download."
+        }
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "summary": "Add version history panel to document modals with restore capability for admins",
+      "acceptanceCriteria": [
+        "Version history is accessible from the document detail/edit modal",
+        "Each version shows editor name, timestamp, and a summary of changes",
+        "Admin users can restore any previous version with a confirmation step"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/DocumentViewModal.tsx",
+          "operation": "modify",
+          "description": "Add a 'Version History' tab or expandable section. Call backend getDocumentVersions capability for the current document. Display a list of previous versions showing editor name, timestamp, and changed fields. For admin users, show a 'Restore' button next to each version entry. On restore click, show confirmation dialog, then call backend restoreDocumentVersion capability and refresh the document."
+        },
+        {
+          "path": "frontend/src/components/DocumentEditModal.tsx",
+          "operation": "modify",
+          "description": "Add a 'Version History' tab or expandable section. Call backend getDocumentVersions capability. Display version list with editor name, timestamp, and changes. Admin users see 'Restore' buttons. On restore, show confirmation dialog, call backend restoreDocumentVersion capability, close modal, and refresh document list."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetDocumentVersions query hook that accepts a document ID, calls backend getDocumentVersions capability, and returns array of DocumentVersion records. Add useRestoreDocumentVersion mutation hook (admin only) that accepts document ID and version ID, calls backend restoreDocumentVersion capability, and invalidates document queries."
+        }
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "summary": "Display smart-generated filename in document views and use it for downloads",
+      "acceptanceCriteria": [
+        "Generated filename is visible in the document detail view",
+        "Download action uses the generated filename for the downloaded file"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/DocumentViewModal.tsx",
+          "operation": "modify",
+          "description": "Display the smart-generated filename (YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf) in the document details section. Use this filename as the default when triggering a download of the document PDF."
+        },
+        {
+          "path": "frontend/src/components/DocumentTable.tsx",
+          "operation": "modify",
+          "description": "Display the smart-generated filename in the document table rows. When the download button/link is clicked, use the generated filename for the download action."
+        }
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "summary": "Add Backup Health section to admin area with status display and manual backup button",
+      "acceptanceCriteria": [
+        "Backup health status is visible only to admin users",
+        "Status indicator clearly shows healthy vs warning state",
+        "Manual backup button triggers createBackupSnapshot",
+        "Last 10 backup records are displayed in a table"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/UserManagement.tsx",
+          "operation": "modify",
+          "description": "Add a 'Backup Health' section at the top of the User Management page (or create a dedicated Admin Settings page). Call backend getBackupHealthStatus capability. Display last backup time, backup type (incremental/full), document count, and status indicator (green for healthy, yellow/red for warning). Include a 'Manual Backup' button that calls backend createBackupSnapshot capability. Below, show a table of the last 10 backup records from backend getBackupHistory capability, displaying type, timestamp, document count, and status."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetBackupHealthStatus query hook that calls backend getBackupHealthStatus capability and returns latest backup status and recency. Add useGetBackupHistory query hook that calls backend getBackupHistory capability and returns array of BackupRecord entries. Add useCreateBackupSnapshot mutation hook (admin only) that calls backend createBackupSnapshot capability and invalidates backup queries."
+        }
+      ]
+    },
+    {
+      "id": "REQ-22",
+      "summary": "Implement paginated document fetching on DocumentManagement page with navigation controls",
+      "acceptanceCriteria": [
+        "Document table fetches and displays one page at a time",
+        "Pagination controls allow navigating between pages",
+        "Filters and sort order are preserved when navigating pages"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/DocumentManagement.tsx",
+          "operation": "modify",
+          "description": "Update to use paginated document fetching from the backend. Add pagination state (current page, page size). Call backend paginated document list capability with page parameters. Display page navigation controls (previous/next buttons, page number, items-per-page selector). Ensure current filters and sort order are passed to backend with each page request. Update total count display using backend-returned total."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Modify useGetAllDocuments or add useGetDocumentsPaginated query hook to accept page size and offset/cursor parameters, call backend paginated list capability, and return page of results with total count."
+        }
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "summary": "Enforce refined role permissions in frontend UI based on Admin/Accountant/Viewer roles",
+      "acceptanceCriteria": [
+        "Edit and delete controls are hidden from Viewer role users",
+        "Bulk upload, override, restore, and admin panel links are hidden from non-admin users",
+        "Accountant users see upload form and edit controls but not admin-only features",
+        "Role-based navigation items in the sidebar reflect the user's permissions"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/Layout.tsx",
+          "operation": "modify",
+          "description": "Update sidebar navigation to show/hide links based on user role. Admin: all links. Accountant: Upload, Bulk Upload, Document Management, Entity Management, Dashboard, Reports. Viewer: Document Management (read-only), Entity Management (read-only), Dashboard, Reports. Hide User Management, Audit Log, and Backup sections from non-admin users."
+        },
+        {
+          "path": "frontend/src/pages/DocumentManagement.tsx",
+          "operation": "modify",
+          "description": "Hide edit and delete buttons from Viewer role users. Show download button for all roles. Accountant and Admin see edit/delete buttons. Use useUserRole hook to determine visibility."
+        },
+        {
+          "path": "frontend/src/pages/Upload.tsx",
+          "operation": "modify",
+          "description": "Wrap the entire Upload page in RoleGuard requiring at least Accountant role. Viewer users should not access this page."
+        },
+        {
+          "path": "frontend/src/pages/BulkUpload.tsx",
+          "operation": "modify",
+          "description": "Wrap the Bulk Upload page in RoleGuard requiring at least Accountant role. Viewer users should not access this page."
+        },
+        {
+          "path": "frontend/src/pages/EntityManagement.tsx",
+          "operation": "modify",
+          "description": "Pass canEdit prop to EntityTable based on user role. Admin and Accountant can edit/delete entities. Viewer sees read-only table without action buttons."
+        },
+        {
+          "path": "frontend/src/components/DocumentEditModal.tsx",
+          "operation": "modify",
+          "description": "Disable or hide the duplicate override button for non-admin users. Only admin users can override duplicate warnings. Use useUserRole hook to check isAdmin flag."
+        },
+        {
+          "path": "frontend/src/pages/UserManagement.tsx",
+          "operation": "modify",
+          "description": "Ensure the entire User Management page (including Backup Health section) is wrapped in RoleGuard requiring admin role."
+        },
+        {
+          "path": "frontend/src/pages/AuditLog.tsx",
+          "operation": "modify",
+          "description": "Ensure the Audit Log page is wrapped in RoleGuard requiring admin role."
+        },
+        {
+          "path": "frontend/src/hooks/useUserRole.ts",
+          "operation": "modify",
+          "description": "Update the role derivation logic to handle the refined three-role model (Admin, Accountant, Viewer). Expose isAdmin, isAccountant, isViewer, canEdit (admin or accountant), canDelete (admin or accountant), canUpload (admin or accountant), canOverride (admin only), canRestore (admin only) flags."
+        }
+      ]
+    }
+  ]
+}

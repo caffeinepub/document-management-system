@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Internal PDF document management system (Mark 2) - upgrading from document storage to financial control and automation platform. Features include OCR auto-extraction, duplicate detection, bulk upload with classification, smart vendor learning, financial dashboard, cash flow forecasting, audit trail, version control, smart file naming, backup strategy, performance optimization, and permission refinement.",
+  "architectural_notes": [
+    "Use background job queue for OCR processing to keep UI responsive",
+    "Add DB indexing on invoice_number, vendor_id, issue_date, total_amount",
+    "Cloud storage must remain separate from database",
+    "Encrypted storage and secure access required",
+    "System must scale to 100,000+ documents"
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-update-the-upload-page-to-call-the-ocr-extraction-function-after-a-pdf-is-selected-auto-populate-all-form-fields-invoice-number-vendor-name-vat-number-dates-amounts-currency-with-extracted-values-display-a-confirmation-step-where-the-user-reviews-and-confirms-extracted-data-before-saving-if-the-extracted-vendor-vat-matches-an-existing-entity-auto-link-it-in-the-vendor-field-if-no-match-show-a-prompt-offering-to-create-a-new-vendor",
+      "title": "Update the Upload page to call the OCR extraction function after a PDF is selected. Auto-populate all form fields (invoice number, vendor name, VAT number, dates, amounts, currency) with extracted values. Display a confirmation step where the user reviews and confirms extracted data before saving. If the extracted vendor VAT matches an existing entity, auto-link it in the vendor field. If no match, show a prompt offering to create a new vendor.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-on-the-upload-page-and-documenteditmodal-call-the-duplicate-detection-function-before-saving-a-document-if-a-duplicate-is-detected-display-a-warning-possible-duplicate-invoice-detected-allow-admin-users-to-override-and-proceed-with-saving-non-admin-users-must-not-be-able-to-override-the-warning",
+      "title": "On the Upload page and DocumentEditModal, call the duplicate detection function before saving a document. If a duplicate is detected, display a warning: 'Possible duplicate invoice detected.' Allow admin users to override and proceed with saving. Non-admin users must not be able to override the warning.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-bulk-upload-page-or-modal-to-the-frontend-that-allows-selecting-multiple-pdf-files-simultaneously-display-a-batch-review-table-showing-each-file-s-extracted-fields-and-suggested-classification-allow-the-user-to-edit-classifications-and-extracted-fields-before-confirming-save-all-documents-as-a-batch-on-final-confirmation",
+      "title": "Add a Bulk Upload page or modal to the frontend that allows selecting multiple PDF files simultaneously. Display a batch review table showing each file's extracted fields and suggested classification. Allow the user to edit classifications and extracted fields before confirming. Save all documents as a batch on final confirmation.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-display-vendor-insights-on-the-upload-page-and-entitymanagement-page-when-a-vendor-with-5-invoices-is-selected-show-a-suggestion-chip-for-category-and-vat-rate-show-a-prominent-warning-banner-if-the-entered-invoice-total-is-flagged-as-unusual-3x-the-vendor-average",
+      "title": "Display vendor insights on the Upload page and EntityManagement page. When a vendor with 5+ invoices is selected, show a suggestion chip for category and VAT rate. Show a prominent warning banner if the entered invoice total is flagged as unusual (3x the vendor average).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-upgrade-the-existing-dashboard-page-to-display-all-financial-kpis-monthly-revenue-monthly-expenses-vat-payable-overdue-invoices-count-total-top-5-vendors-by-spending-and-expense-breakdown-by-category-add-monthly-trend-bar-charts-for-revenue-and-expenses-over-the-last-6-months-ensure-the-layout-is-clear-and-scannable-for-finance-users",
+      "title": "Upgrade the existing Dashboard page to display all financial KPIs: monthly revenue, monthly expenses, VAT payable, overdue invoices count/total, top 5 vendors by spending, and expense breakdown by category. Add monthly trend bar charts for revenue and expenses over the last 6 months. Ensure the layout is clear and scannable for finance users.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-cash-flow-forecast-section-to-the-dashboard-page-or-a-dedicated-forecast-page-display-projected-inflow-vs-outflow-for-30-60-and-90-day-windows-using-a-grouped-bar-or-line-chart-show-net-position-inflow-minus-outflow-for-each-period",
+      "title": "Add a Cash Flow Forecast section to the Dashboard page (or a dedicated Forecast page). Display projected inflow vs outflow for 30, 60, and 90-day windows using a grouped bar or line chart. Show net position (inflow minus outflow) for each period.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-audit-log-page-to-the-frontend-accessible-only-to-admin-users-display-a-filterable-table-of-audit-log-entries-showing-action-type-document-id-actor-name-and-timestamp-provide-filters-for-date-range-actor-and-action-type-include-a-button-to-export-the-filtered-audit-log-to-csv",
+      "title": "Add an Audit Log page to the frontend, accessible only to Admin users. Display a filterable table of audit log entries showing action type, document ID, actor name, and timestamp. Provide filters for date range, actor, and action type. Include a button to export the filtered audit log to CSV.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-version-history-panel-to-the-documentviewmodal-or-documenteditmodal-display-the-list-of-previous-versions-with-editor-name-timestamp-and-changed-fields-admin-users-see-a-restore-button-next-to-each-version-entry-to-revert-to-that-version",
+      "title": "Add a version history panel to the DocumentViewModal or DocumentEditModal. Display the list of previous versions with editor name, timestamp, and changed fields. Admin users see a Restore button next to each version entry to revert to that version.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-display-the-smart-generated-filename-in-the-documentviewmodal-and-documenttable-use-the-generated-filename-as-the-default-filename-when-a-user-downloads-a-document",
+      "title": "Display the smart-generated filename in the DocumentViewModal and DocumentTable. Use the generated filename as the default filename when a user downloads a document.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-backup-health-section-to-the-admin-area-within-the-user-management-page-or-a-dedicated-admin-settings-page-display-the-last-backup-time-backup-type-document-count-and-status-indicator-healthy-warning-include-a-manual-backup-button-that-triggers-a-snapshot-show-a-backup-history-table-with-the-last-10-backup-records",
+      "title": "Add a Backup Health section to the admin area (within the User Management page or a dedicated Admin Settings page). Display the last backup time, backup type, document count, and status indicator (healthy/warning). Include a Manual Backup button that triggers a snapshot. Show a backup history table with the last 10 backup records.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-documentmanagement-page-to-use-paginated-document-fetching-display-page-navigation-controls-previous-next-page-number-items-per-page-selector-ensure-filtering-and-sorting-work-correctly-with-paginated-results",
+      "title": "Update the DocumentManagement page to use paginated document fetching. Display page navigation controls (previous/next, page number, items per page selector). Ensure filtering and sorting work correctly with paginated results.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-to-enforce-the-refined-role-permissions-hide-or-disable-ui-controls-edit-buttons-delete-buttons-override-options-restore-buttons-admin-panels-based-on-the-authenticated-user-s-role-accountant-users-see-the-dashboard-and-can-upload-edit-viewer-users-see-a-read-only-interface-with-download-access-only",
+      "title": "Update the frontend to enforce the refined role permissions. Hide or disable UI controls (edit buttons, delete buttons, override options, restore buttons, admin panels) based on the authenticated user's role. Accountant users see the dashboard and can upload/edit. Viewer users see a read-only interface with download access only.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "OCR & auto data extraction - extract invoice fields and auto-populate form on PDF upload",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Duplicate detection system - check same vendor/invoice number/amount before saving, admin override",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Bulk upload with auto classification - OCR all files, classify document type, batch review before save",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Smart vendor learning - suggest category, VAT rate, flag unusual amounts after 5+ invoices",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Financial dashboard with real-time KPIs - revenue, expenses, VAT payable, overdue invoices, top vendors, trend charts",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Cash flow forecast - 30/60/90 day projections based on due dates, payment status, historical averages",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Audit trail system - log all user actions with timestamps, export to CSV",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Version control for metadata - store previous versions, show change history, allow admin restore",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Smart file naming - auto rename files as YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Backup strategy - daily incremental, weekly full, encrypted storage, backup health status in admin panel",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Performance optimization - search indexing, pagination, background OCR queue, async uploads for 100k+ documents",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Permission refinement - Admin (full access), Accountant (upload/edit/view), Viewer (read-only/download)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Extend the backend Motoko actor to support OCR-simulated field extraction on PDF upload. Add a data structure to store extracted fields: invoice number, vendor name, VAT number, issue date, due date, net amount, VAT amount, total amount, and currency. Expose a function that accepts a document blob and returns an ExtractionResult record with these fields populated (using heuristic pattern matching on file metadata or stored content). If the vendor VAT number matches an existing entity, return the matched vendor ID; otherwise return a flag indicating a new vendor should be created.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Add a duplicate detection function to the backend that checks whether a document with the same vendor, invoice number, and total amount already exists before saving. Return a DuplicateCheckResult indicating whether a duplicate was found and the ID of the conflicting document.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Add a bulk upload function to the backend that accepts an array of document blobs with filenames, runs extraction on each, and returns an array of ExtractionResult records including suggested document type classification (customer invoice, vendor invoice, receipt, customs entry) based on extracted content patterns.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Implement smart vendor learning in the backend. After a vendor accumulates 5 or more invoices, compute and store: suggested vendor category (based on most frequent category), suggested typical VAT rate (based on most frequent rate), and average invoice total. Expose a getVendorInsights function returning these suggestions and a flag if the latest invoice total is 3x or more above the vendor's historical average.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Enhance the backend to expose additional reporting functions needed for the financial dashboard: monthly revenue (sum of customer invoice totals), monthly expenses (sum of vendor invoice totals), VAT payable (VAT collected minus VAT paid), count and total of overdue invoices, top 5 vendors by total spending, and expense breakdown by vendor category. These should accept a month/year parameter.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Add cash flow forecasting functions to the backend. Based on invoice due dates, payment statuses, and historical payment averages per vendor, compute projected cash inflow (customer invoices due) and outflow (vendor invoices due) for 30, 60, and 90-day windows from the current date.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Implement a comprehensive audit trail system in the backend. Create an AuditLog record type storing: action type (upload, edit, delete, download), document ID, actor principal, actor name, timestamp (nanoseconds), and before/after metadata snapshot for edits. Log all document-related actions automatically within each relevant function. Expose getAuditLogs with filtering by date range, actor, and action type, and exportAuditLogs returning all logs as CSV-formatted text.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-27",
+      "summary": "Implement metadata version control in the backend. When a document's metadata is updated, store the previous version in a DocumentVersion record including all metadata fields, the editor's principal and name, and the edit timestamp. Expose getDocumentVersions returning the version history for a document, and restoreDocumentVersion (admin only) to revert a document's metadata to a specified previous version.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-29",
+      "summary": "Implement smart file naming in the backend. When a document is saved, automatically generate a canonical filename in the format YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf using the document's issue date, vendor name (uppercased, spaces replaced with hyphens), invoice number, and total amount with currency suffix. Store this generated filename in the document metadata.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-31",
+      "summary": "Implement a backup management system in the backend. Add a BackupRecord type storing: backup type (incremental or full), timestamp, document count, and status (healthy/failed). Expose createBackupSnapshot (callable by admin) that records a snapshot entry, getBackupHistory returning all backup records, and getBackupHealthStatus returning the latest backup's status and time since last backup.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-33",
+      "summary": "Optimize backend query performance by adding indexed lookup support for invoice_number, vendor_id, issue_date, and total_amount fields. Implement efficient pagination for document list queries using cursor-based or offset pagination, returning a page of results with a total count. Ensure all filter/search operations use indexed fields first.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-35",
+      "summary": "Refine the role-based permission model in the backend. Enforce three roles: Admin (full access including duplicate override, version restore, audit export, backup management, user management), Accountant (upload, edit metadata, view dashboard and reports), and Viewer (read-only, download allowed, no create/edit/delete). Reject unauthorized operations with a clear error variant.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Internal PDF Document Management System",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

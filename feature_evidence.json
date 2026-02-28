@@ -1,0 +1,267 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-update-the-upload-page-to-call-the-ocr-extraction-function-after-a-pdf-is-selected-auto-populate-all-form-fields-invoice-number-vendor-name-vat-number-dates-amounts-currency-with-extracted-values-display-a-confirmation-step-where-the-user-reviews-and-confirms-extracted-data-before-saving-if-the-extracted-vendor-vat-matches-an-existing-entity-auto-link-it-in-the-vendor-field-if-no-match-show-a-prompt-offering-to-create-a-new-vendor",
+      "featureTitle": "Update the Upload page to call the OCR extraction function after a PDF is selected. Auto-populate all form fields (invoice number, vendor name, VAT number, dates, amounts, currency) with extracted values. Display a confirmation step where the user reviews and confirms extracted data before saving. If the extracted vendor VAT matches an existing entity, auto-link it in the vendor field. If no match, show a prompt offering to create a new vendor.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/Upload.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-on-the-upload-page-and-documenteditmodal-call-the-duplicate-detection-function-before-saving-a-document-if-a-duplicate-is-detected-display-a-warning-possible-duplicate-invoice-detected-allow-admin-users-to-override-and-proceed-with-saving-non-admin-users-must-not-be-able-to-override-the-warning",
+      "featureTitle": "On the Upload page and DocumentEditModal, call the duplicate detection function before saving a document. If a duplicate is detected, display a warning: 'Possible duplicate invoice detected.' Allow admin users to override and proceed with saving. Non-admin users must not be able to override the warning.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/Upload.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-bulk-upload-page-or-modal-to-the-frontend-that-allows-selecting-multiple-pdf-files-simultaneously-display-a-batch-review-table-showing-each-file-s-extracted-fields-and-suggested-classification-allow-the-user-to-edit-classifications-and-extracted-fields-before-confirming-save-all-documents-as-a-batch-on-final-confirmation",
+      "featureTitle": "Add a Bulk Upload page or modal to the frontend that allows selecting multiple PDF files simultaneously. Display a batch review table showing each file's extracted fields and suggested classification. Allow the user to edit classifications and extracted fields before confirming. Save all documents as a batch on final confirmation.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/Layout.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/BulkUpload.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-6"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-display-vendor-insights-on-the-upload-page-and-entitymanagement-page-when-a-vendor-with-5-invoices-is-selected-show-a-suggestion-chip-for-category-and-vat-rate-show-a-prominent-warning-banner-if-the-entered-invoice-total-is-flagged-as-unusual-3x-the-vendor-average",
+      "featureTitle": "Display vendor insights on the Upload page and EntityManagement page. When a vendor with 5+ invoices is selected, show a suggestion chip for category and VAT rate. Show a prominent warning banner if the entered invoice total is flagged as unusual (3x the vendor average).",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/EntityManagement.tsx",
+        "frontend/src/pages/Upload.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-upgrade-the-existing-dashboard-page-to-display-all-financial-kpis-monthly-revenue-monthly-expenses-vat-payable-overdue-invoices-count-total-top-5-vendors-by-spending-and-expense-breakdown-by-category-add-monthly-trend-bar-charts-for-revenue-and-expenses-over-the-last-6-months-ensure-the-layout-is-clear-and-scannable-for-finance-users",
+      "featureTitle": "Upgrade the existing Dashboard page to display all financial KPIs: monthly revenue, monthly expenses, VAT payable, overdue invoices count/total, top 5 vendors by spending, and expense breakdown by category. Add monthly trend bar charts for revenue and expenses over the last 6 months. Ensure the layout is clear and scannable for finance users.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/Dashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-10"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-cash-flow-forecast-section-to-the-dashboard-page-or-a-dedicated-forecast-page-display-projected-inflow-vs-outflow-for-30-60-and-90-day-windows-using-a-grouped-bar-or-line-chart-show-net-position-inflow-minus-outflow-for-each-period",
+      "featureTitle": "Add a Cash Flow Forecast section to the Dashboard page (or a dedicated Forecast page). Display projected inflow vs outflow for 30, 60, and 90-day windows using a grouped bar or line chart. Show net position (inflow minus outflow) for each period.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/Dashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-12"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-an-audit-log-page-to-the-frontend-accessible-only-to-admin-users-display-a-filterable-table-of-audit-log-entries-showing-action-type-document-id-actor-name-and-timestamp-provide-filters-for-date-range-actor-and-action-type-include-a-button-to-export-the-filtered-audit-log-to-csv",
+      "featureTitle": "Add an Audit Log page to the frontend, accessible only to Admin users. Display a filterable table of audit log entries showing action type, document ID, actor name, and timestamp. Provide filters for date range, actor, and action type. Include a button to export the filtered audit log to CSV.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/Layout.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/AuditLog.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-14"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-version-history-panel-to-the-documentviewmodal-or-documenteditmodal-display-the-list-of-previous-versions-with-editor-name-timestamp-and-changed-fields-admin-users-see-a-restore-button-next-to-each-version-entry-to-revert-to-that-version",
+      "featureTitle": "Add a version history panel to the DocumentViewModal or DocumentEditModal. Display the list of previous versions with editor name, timestamp, and changed fields. Admin users see a Restore button next to each version entry to revert to that version.",
+      "files": [
+        "frontend/src/components/DocumentViewModal.tsx",
+        "frontend/src/hooks/useQueries.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-16"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-display-the-smart-generated-filename-in-the-documentviewmodal-and-documenttable-use-the-generated-filename-as-the-default-filename-when-a-user-downloads-a-document",
+      "featureTitle": "Display the smart-generated filename in the DocumentViewModal and DocumentTable. Use the generated filename as the default filename when a user downloads a document.",
+      "files": [
+        "frontend/src/components/DocumentViewModal.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-18"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-backup-health-section-to-the-admin-area-within-the-user-management-page-or-a-dedicated-admin-settings-page-display-the-last-backup-time-backup-type-document-count-and-status-indicator-healthy-warning-include-a-manual-backup-button-that-triggers-a-snapshot-show-a-backup-history-table-with-the-last-10-backup-records",
+      "featureTitle": "Add a Backup Health section to the admin area (within the User Management page or a dedicated Admin Settings page). Display the last backup time, backup type, document count, and status indicator (healthy/warning). Include a Manual Backup button that triggers a snapshot. Show a backup history table with the last 10 backup records.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/UserManagement.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-20"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-documentmanagement-page-to-use-paginated-document-fetching-display-page-navigation-controls-previous-next-page-number-items-per-page-selector-ensure-filtering-and-sorting-work-correctly-with-paginated-results",
+      "featureTitle": "Update the DocumentManagement page to use paginated document fetching. Display page navigation controls (previous/next, page number, items per page selector). Ensure filtering and sorting work correctly with paginated results.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/DocumentManagement.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-22"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-frontend-to-enforce-the-refined-role-permissions-hide-or-disable-ui-controls-edit-buttons-delete-buttons-override-options-restore-buttons-admin-panels-based-on-the-authenticated-user-s-role-accountant-users-see-the-dashboard-and-can-upload-edit-viewer-users-see-a-read-only-interface-with-download-access-only",
+      "featureTitle": "Update the frontend to enforce the refined role permissions. Hide or disable UI controls (edit buttons, delete buttons, override options, restore buttons, admin panels) based on the authenticated user's role. Accountant users see the dashboard and can upload/edit. Viewer users see a read-only interface with download access only.",
+      "files": [
+        "frontend/src/components/Layout.tsx",
+        "frontend/src/hooks/useUserRole.ts",
+        "frontend/src/pages/AuditLog.tsx",
+        "frontend/src/pages/BulkUpload.tsx",
+        "frontend/src/pages/DocumentManagement.tsx",
+        "frontend/src/pages/EntityManagement.tsx",
+        "frontend/src/pages/Upload.tsx",
+        "frontend/src/pages/UserManagement.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-24"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

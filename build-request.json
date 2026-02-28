@@ -1,0 +1,497 @@
+{
+  "kind": "build_request",
+  "title": "Mark 2 Upgrade: Financial Control & Automation Platform",
+  "projectName": "DocControl Mark 2",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Extend the backend Motoko actor to support OCR-simulated field extraction on PDF upload. Add a data structure to store extracted fields: invoice number, vendor name, VAT number, issue date, due date, net amount, VAT amount, total amount, and currency. Expose a function that accepts a document blob and returns an ExtractionResult record with these fields populated (using heuristic pattern matching on file metadata or stored content). If the vendor VAT number matches an existing entity, return the matched vendor ID; otherwise return a flag indicating a new vendor should be created.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Implement automatic OCR extraction when a PDF is uploaded",
+          "If vendor VAT matches an existing vendor → auto-link. If no match → prompt to create new vendor."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes an extractDocumentFields function accepting a blob and returning all 10 required fields",
+        "Vendor VAT number is checked against existing entities and matched vendor ID is returned when found",
+        "Unmatched VAT returns a flag prompting frontend to offer new vendor creation"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Update the Upload page to call the OCR extraction function after a PDF is selected. Auto-populate all form fields (invoice number, vendor name, VAT number, dates, amounts, currency) with extracted values. Display a confirmation step where the user reviews and confirms extracted data before saving. If the extracted vendor VAT matches an existing entity, auto-link it in the vendor field. If no match, show a prompt offering to create a new vendor.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "The extracted fields should auto-populate the form.",
+          "User must confirm before saving."
+        ]
+      },
+      "acceptanceCriteria": [
+        "After PDF selection, all available form fields are auto-populated from extraction result",
+        "A confirmation step is shown before the document is saved",
+        "Matched vendor is auto-selected; unmatched VAT triggers a create-vendor prompt"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Add a duplicate detection function to the backend that checks whether a document with the same vendor, invoice number, and total amount already exists before saving. Return a DuplicateCheckResult indicating whether a duplicate was found and the ID of the conflicting document.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Before saving, system must check: Same vendor, Same invoice number, Same total amount"
+        ]
+      },
+      "acceptanceCriteria": [
+        "checkDuplicate function checks vendor + invoice number + total amount combination",
+        "Returns duplicate flag and conflicting document ID when a match is found",
+        "Returns no-duplicate flag when no match exists"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "On the Upload page and DocumentEditModal, call the duplicate detection function before saving a document. If a duplicate is detected, display a warning: 'Possible duplicate invoice detected.' Allow admin users to override and proceed with saving. Non-admin users must not be able to override the warning.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "show warning: 'Possible duplicate invoice detected.'",
+          "Allow override only by admin role."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Warning message is displayed when a duplicate is detected before save",
+        "Admin users see an override/confirm button to proceed despite duplicate warning",
+        "Non-admin users cannot save when a duplicate is detected"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Add a bulk upload function to the backend that accepts an array of document blobs with filenames, runs extraction on each, and returns an array of ExtractionResult records including suggested document type classification (customer invoice, vendor invoice, receipt, customs entry) based on extracted content patterns.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Add bulk upload (multiple PDFs)",
+          "Run OCR on all files",
+          "Attempt to auto-classify document type"
+        ]
+      },
+      "acceptanceCriteria": [
+        "bulkExtract function accepts multiple blobs and returns an array of extraction results",
+        "Each result includes a suggested document type classification",
+        "All four document type categories are supported"
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Add a Bulk Upload page or modal to the frontend that allows selecting multiple PDF files simultaneously. Display a batch review table showing each file's extracted fields and suggested classification. Allow the user to edit classifications and extracted fields before confirming. Save all documents as a batch on final confirmation.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Allow batch review before final save"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Multiple PDFs can be selected and uploaded at once",
+        "Batch review table displays extracted data and suggested type for each file",
+        "User can edit any field before final batch save",
+        "All documents are saved on final confirmation"
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Implement smart vendor learning in the backend. After a vendor accumulates 5 or more invoices, compute and store: suggested vendor category (based on most frequent category), suggested typical VAT rate (based on most frequent rate), and average invoice total. Expose a getVendorInsights function returning these suggestions and a flag if the latest invoice total is 3x or more above the vendor's historical average.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "After 5+ invoices from the same vendor, system should: Suggest vendor category automatically, Suggest typical VAT rate, Flag unusual amount (e.g. 3x average)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "getVendorInsights returns suggestions only when vendor has 5+ invoices",
+        "Suggested category and VAT rate are derived from historical data",
+        "Returns an unusual-amount flag when latest total exceeds 3x the historical average"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Display vendor insights on the Upload page and EntityManagement page. When a vendor with 5+ invoices is selected, show a suggestion chip for category and VAT rate. Show a prominent warning banner if the entered invoice total is flagged as unusual (3x the vendor average).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Suggest vendor category automatically",
+          "Suggest typical VAT rate",
+          "Flag unusual amount"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Suggestion chips for category and VAT rate appear when a qualifying vendor is selected",
+        "Unusual amount warning banner is shown when the total triggers the 3x flag",
+        "Suggestions do not appear for vendors with fewer than 5 invoices"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Enhance the backend to expose additional reporting functions needed for the financial dashboard: monthly revenue (sum of customer invoice totals), monthly expenses (sum of vendor invoice totals), VAT payable (VAT collected minus VAT paid), count and total of overdue invoices, top 5 vendors by total spending, and expense breakdown by vendor category. These should accept a month/year parameter.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Monthly revenue (customer invoices)",
+          "Monthly expenses (vendor invoices)",
+          "VAT payable (VAT collected – VAT paid)",
+          "Overdue invoices",
+          "Top 5 vendors by spending",
+          "Expense breakdown by category"
+        ]
+      },
+      "acceptanceCriteria": [
+        "getDashboardKPIs function returns all six KPI groups for a given month/year",
+        "Overdue invoices are determined by comparing due date to current date with unpaid status",
+        "Top 5 vendors are ranked by cumulative spending"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Upgrade the existing Dashboard page to display all financial KPIs: monthly revenue, monthly expenses, VAT payable, overdue invoices count/total, top 5 vendors by spending, and expense breakdown by category. Add monthly trend bar charts for revenue and expenses over the last 6 months. Ensure the layout is clear and scannable for finance users.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Create dashboard with: Monthly revenue, Monthly expenses, VAT payable, Overdue invoices, Top 5 vendors by spending, Expense breakdown by category",
+          "Add monthly trend charts."
+        ]
+      },
+      "acceptanceCriteria": [
+        "All six KPI groups are visible on the dashboard",
+        "Monthly trend bar charts cover the last 6 months for revenue and expenses",
+        "Top 5 vendors table and expense category breakdown are rendered",
+        "Dashboard is accessible to Admin and Accountant roles"
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "text": "Add cash flow forecasting functions to the backend. Based on invoice due dates, payment statuses, and historical payment averages per vendor, compute projected cash inflow (customer invoices due) and outflow (vendor invoices due) for 30, 60, and 90-day windows from the current date.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "30-day forecast",
+          "60-day forecast",
+          "90-day forecast",
+          "Show projected cash inflow vs outflow."
+        ]
+      },
+      "acceptanceCriteria": [
+        "getCashFlowForecast returns inflow and outflow projections for 30, 60, and 90 days",
+        "Projections are based on unpaid invoices with due dates within each window",
+        "Historical average payment timing is factored into projections"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "text": "Add a Cash Flow Forecast section to the Dashboard page (or a dedicated Forecast page). Display projected inflow vs outflow for 30, 60, and 90-day windows using a grouped bar or line chart. Show net position (inflow minus outflow) for each period.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "System must display: 30-day forecast, 60-day forecast, 90-day forecast",
+          "Show projected cash inflow vs outflow."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Three forecast windows (30/60/90 days) are displayed",
+        "Inflow and outflow are shown side by side for each window",
+        "Net position is clearly indicated for each period"
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "text": "Implement a comprehensive audit trail system in the backend. Create an AuditLog record type storing: action type (upload, edit, delete, download), document ID, actor principal, actor name, timestamp (nanoseconds), and before/after metadata snapshot for edits. Log all document-related actions automatically within each relevant function. Expose getAuditLogs with filtering by date range, actor, and action type, and exportAuditLogs returning all logs as CSV-formatted text.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Who uploaded document",
+          "Who edited metadata",
+          "Who deleted document",
+          "Who downloaded document",
+          "Timestamp for all actions",
+          "Admin must be able to export audit log to CSV."
+        ]
+      },
+      "acceptanceCriteria": [
+        "AuditLog records are created automatically for upload, edit, delete, and download actions",
+        "Each log entry contains actor principal, actor name, timestamp, and document ID",
+        "getAuditLogs supports filtering by date range, actor, and action type",
+        "exportAuditLogs returns valid CSV-formatted text"
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "text": "Add an Audit Log page to the frontend, accessible only to Admin users. Display a filterable table of audit log entries showing action type, document ID, actor name, and timestamp. Provide filters for date range, actor, and action type. Include a button to export the filtered audit log to CSV.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Admin must be able to export audit log to CSV"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Audit Log page is only accessible to Admin role",
+        "Table displays all required fields with filter controls",
+        "CSV export button downloads the current filtered result",
+        "Audit log is added to the sidebar navigation for admins"
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Implement metadata version control in the backend. When a document's metadata is updated, store the previous version in a DocumentVersion record including all metadata fields, the editor's principal and name, and the edit timestamp. Expose getDocumentVersions returning the version history for a document, and restoreDocumentVersion (admin only) to revert a document's metadata to a specified previous version.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Store previous version",
+          "Show change history",
+          "Allow admin to restore previous version"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Every metadata update creates a DocumentVersion record before applying changes",
+        "getDocumentVersions returns full version history sorted by timestamp",
+        "restoreDocumentVersion reverts metadata and is restricted to admin role"
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Add a version history panel to the DocumentViewModal or DocumentEditModal. Display the list of previous versions with editor name, timestamp, and changed fields. Admin users see a Restore button next to each version entry to revert to that version.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Show change history",
+          "Allow admin to restore previous version"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Version history is accessible from the document detail/edit modal",
+        "Each version shows editor name, timestamp, and a summary of changes",
+        "Admin users can restore any previous version with a confirmation step"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Implement smart file naming in the backend. When a document is saved, automatically generate a canonical filename in the format YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf using the document's issue date, vendor name (uppercased, spaces replaced with hyphens), invoice number, and total amount with currency suffix. Store this generated filename in the document metadata.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Automatically rename stored files using format: YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf",
+          "Example: 2026-01-15_ACME_INV-1023_1250EUR.pdf"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated filename follows YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf format exactly",
+        "Filename is stored in the document record and returned with document metadata",
+        "Vendor name is normalized to uppercase with spaces replaced by hyphens"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Display the smart-generated filename in the DocumentViewModal and DocumentTable. Use the generated filename as the default filename when a user downloads a document.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Automatically rename stored files using format: YYYY-MM-DD_VENDORNAME_INVNUMBER_TOTAL.pdf"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated filename is visible in the document detail view",
+        "Download action uses the generated filename for the downloaded file"
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Implement a backup management system in the backend. Add a BackupRecord type storing: backup type (incremental or full), timestamp, document count, and status (healthy/failed). Expose createBackupSnapshot (callable by admin) that records a snapshot entry, getBackupHistory returning all backup records, and getBackupHealthStatus returning the latest backup's status and time since last backup.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Daily incremental backup",
+          "Weekly full backup",
+          "Provide backup health status in admin panel."
+        ]
+      },
+      "acceptanceCriteria": [
+        "BackupRecord stores type, timestamp, document count, and status",
+        "createBackupSnapshot is restricted to admin role",
+        "getBackupHealthStatus returns the latest backup status and recency information"
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "text": "Add a Backup Health section to the admin area (within the User Management page or a dedicated Admin Settings page). Display the last backup time, backup type, document count, and status indicator (healthy/warning). Include a Manual Backup button that triggers a snapshot. Show a backup history table with the last 10 backup records.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Provide backup health status in admin panel."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backup health status is visible only to admin users",
+        "Status indicator clearly shows healthy vs warning state",
+        "Manual backup button triggers createBackupSnapshot",
+        "Last 10 backup records are displayed in a table"
+      ]
+    },
+    {
+      "id": "REQ-21",
+      "text": "Optimize backend query performance by adding indexed lookup support for invoice_number, vendor_id, issue_date, and total_amount fields. Implement efficient pagination for document list queries using cursor-based or offset pagination, returning a page of results with a total count. Ensure all filter/search operations use indexed fields first.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Add DB indexing on: invoice_number, vendor_id, issue_date, total_amount",
+          "Large dataset pagination"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Document list queries support page size and offset/cursor parameters",
+        "Total document count is returned alongside each page of results",
+        "Filtered queries on invoice_number, vendor_id, issue_date, and total_amount use optimized lookup paths"
+      ]
+    },
+    {
+      "id": "REQ-22",
+      "text": "Update the DocumentManagement page to use paginated document fetching. Display page navigation controls (previous/next, page number, items per page selector). Ensure filtering and sorting work correctly with paginated results.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Large dataset pagination"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Document table fetches and displays one page at a time",
+        "Pagination controls allow navigating between pages",
+        "Filters and sort order are preserved when navigating pages"
+      ]
+    },
+    {
+      "id": "REQ-23",
+      "text": "Refine the role-based permission model in the backend. Enforce three roles: Admin (full access including duplicate override, version restore, audit export, backup management, user management), Accountant (upload, edit metadata, view dashboard and reports), and Viewer (read-only, download allowed, no create/edit/delete). Reject unauthorized operations with a clear error variant.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Admin: Full access, Override duplicate warnings, Restore versions, Export audit logs",
+          "Accountant: Upload, Edit metadata, View dashboard",
+          "Viewer: Read-only, Download allowed, No edits"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Admin role can perform all operations including override, restore, export, and backup",
+        "Accountant role can upload, edit, and view but not delete, restore, or manage users",
+        "Viewer role can only read and download documents",
+        "Unauthorized operations return a typed error variant"
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "text": "Update the frontend to enforce the refined role permissions. Hide or disable UI controls (edit buttons, delete buttons, override options, restore buttons, admin panels) based on the authenticated user's role. Accountant users see the dashboard and can upload/edit. Viewer users see a read-only interface with download access only.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-10"
+        ],
+        "quotes": [
+          "Viewer: Read-only, Download allowed, No edits"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Edit and delete controls are hidden from Viewer role users",
+        "Bulk upload, override, restore, and admin panel links are hidden from non-admin users",
+        "Accountant users see upload form and edit controls but not admin-only features",
+        "Role-based navigation items in the sidebar reflect the user's permissions"
+      ]
+    }
+  ],
+  "constraints": [
+    "All backend logic must remain in a single Motoko actor (backend/main.mo)",
+    "Do not modify files under frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or frontend/src/components/ui",
+    "OCR extraction must be implemented as heuristic/pattern-based logic within Motoko — no external OCR service integrations",
+    "No external databases or cloud storage services — all data persists within the Internet Computer actor stable memory",
+    "No real-time WebSocket features — use polling or React Query refetch intervals if live updates are needed"
+  ],
+  "nonGoals": [
+    "Integration with external OCR APIs (e.g., Google Vision, AWS Textract)",
+    "Email or SMS notifications",
+    "Real-time collaborative editing",
+    "Mobile application",
+    "External cloud backup to AWS/GCP/Azure",
+    "Payment processing or Stripe integration",
+    "Multi-canister or microservices architecture"
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}
